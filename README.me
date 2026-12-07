@@ -1,0 +1,38 @@
+# Oracle JRE Deployment Script
+
+PowerShell 5.1 script for domain and Desktop Central deployments that bootstraps winget, removes existing Oracle Java Runtime Environment (JRE) versions, installs the current LTS, and installs a pinned older JRE from a local installer.
+
+## Requirements
+
+- Windows PowerShell 5.1 (the built-in `powershell.exe`, not PowerShell 7)
+- Elevated (Administrator) privileges
+- Internet access (for winget bootstrap and package downloads)
+- `java_runtime64.exe` in the same directory as the script (for the pinned 8.0.1310 install)
+
+## What it does
+
+1. Ensures winget is available (registers Desktop App Installer, repairs via `Microsoft.WinGet.Client`, or falls back to a GitHub MSIX download).
+2. Refreshes the process PATH so winget is usable in the current session.
+3. Lists currently installed Java packages.
+4. Uninstalls all versions of `Oracle.JavaRuntimeEnvironment` via winget.
+5. Optionally runs `winget update --all` (when `-updateALL` / `-UA` is specified).
+6. Installs the current `Oracle.JavaRuntimeEnvironment` LTS via winget.
+7. Silently installs a pinned older JRE (`java_runtime64.exe` → 8.0.1310) with auto-update and sponsors disabled.
+8. Summarizes the final Java installations and reports total runtime.
+
+## Parameters
+
+| Parameter   | Alias          | Type   | Description                                      |
+|-------------|----------------|--------|--------------------------------------------------|
+| `updateALL` | `update`, `UA` | switch | Also run `winget update --all` after uninstall. |
+
+## Usage
+
+Run from an elevated PowerShell 5.1 window:
+
+```powershell
+# Default: uninstall other JREs, install current LTS, install pinned 8.0.1310
+.\Simple-Java-Deployment.ps1
+
+# Also update all other winget packages
+.\Simple-Java-Deployment.ps1 -UA
